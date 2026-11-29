@@ -1,5 +1,21 @@
 # Sahbi design notes
 
+## v3: Moroccan identity (current)
+
+v2 followed Apple's guidelines but looked like any iOS app. v3 keeps v2's accessibility fixes and adds a point of view taken from Morocco:
+
+- **Khatam (8-point zellige star)** is the shape for people: every avatar, the daret members, the logo mark.
+- **Bab (arch doorway)** frames money: the wallet balance, the daret pot, the hanout's daily sales.
+- **Souk-sign colour blocks:** each tab owns one colour. Chats = Majorelle blue #3b3bd6, Wallet = ink #15122e, Daret = mint tea #12a874, Services = Marrakech pink #ff6b8b, Me = saffron #ffb800.
+- **Payment tickets:** saffron, tilted, with a "DH" star stamp; requests are dashed until paid.
+- **Sticker buttons:** 2px ink outline and a hard offset shadow that presses down on tap.
+- **Type:** Unbounded for titles and amounts, Rubik for text (Latin and Arabic), Lalezar for Arabic titles.
+- **Contrast (checked):** white on Majorelle 7.5:1, ink on saffron 10.5:1, ink on mint 6.0:1, ink on pink 6.7:1.
+
+---
+
+## v2 review (Apple HIG pass)
+
 Review of the v1 prototype using the `apple-design` skill (`.claude/skills/apple-design`), and the decisions behind v2.
 
 ## What v1 got wrong
