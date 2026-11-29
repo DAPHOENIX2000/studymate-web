@@ -1,0 +1,35 @@
+# Sahbi design notes
+
+Review of the v1 prototype using the `apple-design` skill (`.claude/skills/apple-design`), and the decisions behind v2.
+
+## What v1 got wrong
+
+| Severity | Finding | Guideline | Fix in v2 |
+| --- | --- | --- | --- |
+| Critical | Dark-mode buttons: white on #6b88ff = 3.19:1, below 4.5:1 | `accessibility.md`, `dark-mode.md` › contrast | Filled buttons use #2747c7 in both modes (7.47:1) |
+| Critical | Text at 9.5–10.5 px (badges, timestamps) | `typography.md`: 11 pt minimum | Smallest text is 11 px (tab labels); body is 17 px, set in rem so it scales with system text size |
+| High | One blue meant brand, buttons, my messages and tags | `color.md` › "Avoid using the same color to mean different things" | Blue = tap only; saffron = money; green = money in; red = alerts |
+| High | Brand colour on every card and on the page background | `branding.md` › "Apply your app's accent color judiciously" | Brand lives in content: the money slip and the wallet card only |
+| High | Sheets had no grabber and no Cancel | `sheets.md` › "Provide an alternative to the Done button" | Grabber, swipe-down to dismiss, Cancel, Escape key |
+| Medium | Reset demo had no confirmation | `SKILL.md` Lens 4: destructive actions get a warning | Confirmation sheet with Cancel |
+| Medium | Feedback toast covered the title bar | `feedback.md` | Status banner above the tab bar, announced to screen readers |
+| Medium | English strings mixed into Darija/French/Arabic | `writing.md` | Every string localised |
+| Medium | Outline tab icons, tab bar not floating | `tab-bars.md` › "Prefer filled symbols" | Filled icon on the selected tab; floating translucent tab bar |
+| Medium | Arabic mirrored numbers ("DH 580,10") | `right-to-left.md` | Amounts and phone numbers isolated as left-to-right text |
+
+## v2 tokens
+
+| Role | Light | Dark | Contrast |
+| --- | --- | --- | --- |
+| Label | #000000 | #ffffff | 21:1 |
+| Secondary label | #6c6c70 | #a1a1a6 | 4.69:1 on #f2f2f7 / 6.61:1 on #1c1c1e |
+| Accent (tap) | #2747c7 | #7d95ff | 7.47:1 / 6.17:1 |
+| Money (saffron) | #f5b301 with #241a00 text | same | 9.27:1 |
+| Money in | #1b7a46 | #4cd98a | 5.36:1 / 9.4:1 |
+| Alert | #d70015 | #ff6961 | 5.38:1 / 6.03:1 |
+
+Type: system UI font for everything; a rounded face (SF Pro Rounded, Nunito fallback) only for amounts.
+
+Signature: the saffron money slip with punched edges. It appears wherever money moves: payments in chat, open requests (dashed outline until paid), the wallet card, the receipt after paying, and the daret progress ring.
+
+Also respected: reduced motion, reduced transparency, keyboard focus rings, and 44 pt touch targets for primary controls.
