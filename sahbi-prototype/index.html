@@ -1,0 +1,536 @@
+<title>Sahbi Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a shipped consumer app, shown to friends and investors
+   IDEA the real Moroccan wallet + chat app, working in a phone
+   PICTURE the phone itself, live, opening mid-use with real-looking data
+   COLOUR Majorelle blue leads, saffron marks what matters, green for money in
+   TYPE Inter + Noto Kufi Arabic for the Arabic interface
+   LAYOUT laptop: phone left, short pitch notes right; phone: the app fills the screen, notes below */
+:root{color-scheme:light dark;--bg:light-dark(#2348d0,#0b1130);--surf:light-dark(#ffffff,#121933);--surf2:light-dark(#f2f4fb,#1a2242);--ink:light-dark(#0f1630,#eef1fb);--mute:light-dark(#5a6383,#9aa3c3);--line:light-dark(#e3e7f2,#262f52);--blue:light-dark(#2348d0,#6b88ff);--blueSoft:light-dark(#e4eaff,#1f2b5e);--sun:#f4b400;--green:light-dark(#0a7a4a,#3ccf8e);--red:light-dark(#c8312b,#ff6b63);--page:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;align-items:center;justify-content:center;gap:56px;padding-block:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+.phone{position:relative;flex:none;width:390px;height:min(844px,calc(100svh - 48px));min-height:640px;background:var(--surf);border:10px solid #070b1c;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 60px -30px #0008}
+.phone[dir=rtl]{font-family:'Noto Kufi Arabic',Inter,sans-serif}
+.status{display:flex;justify-content:space-between;align-items:center;padding:10px 26px 4px;font-size:13px;font-weight:600;flex:none}
+.status i{display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative}
+.status i::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.top{display:flex;align-items:center;gap:10px;padding:8px 16px 10px;flex:none}
+.top h1{font-size:26px;line-height:1.1;letter-spacing:-.02em;margin:0;flex:1}
+.top .sm{font-size:17px;font-weight:600}
+.ib{width:40px;height:40px;border:0;border-radius:20px;background:var(--surf2);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib svg{width:20px;height:20px}
+.body{flex:1;overflow-y:auto;padding:0 16px 16px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);padding:6px 4px 14px;flex:none;background:var(--surf)}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mute);cursor:pointer;padding:4px 0;position:relative}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=true]{color:var(--blue);font-weight:600}
+.dot{position:absolute;top:0;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:0 5px;line-height:16px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search{width:100%;border:0;background:var(--surf2);border-radius:12px;padding:10px 14px;margin-bottom:6px;font-size:16px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:start}
+.av{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none}
+.av.s{width:36px;height:36px;border-radius:12px;font-size:14px}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.name small{font-weight:400;color:var(--mute);font-size:12px;white-space:nowrap}
+.prev{color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;gap:8px}
+.badge{background:var(--blue);color:#fff;border-radius:10px;font-size:11px;font-weight:700;padding:0 7px;line-height:19px;flex:none}
+.tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;background:var(--blueSoft);color:var(--blue);margin-inline-start:6px}
+.card{position:relative;border-radius:22px;background:var(--blue);color:#fff;padding:20px;overflow:hidden;margin:4px 0 16px}
+.card svg.pat{position:absolute;inset:0;width:100%;height:100%;opacity:.16;stroke:#fff;stroke-width:1}
+.card>*{position:relative}
+.card .lab{font-size:13px;opacity:.85}
+.card .big{font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:4px 0 2px;white-space:nowrap}
+.card .meta{font-size:12.5px;opacity:.85}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.acts button{border:0;background:var(--surf2);border-radius:16px;padding:12px 4px 10px;display:grid;justify-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer}
+.acts button svg{width:24px;height:24px;color:var(--blue)}
+.acts button:active,.tile:active,.btn:active{transform:scale(.97)}
+h2{font-size:15px;margin:6px 0 4px}
+.tx{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.amt{font-weight:600;white-space:nowrap}
+.amt.in{color:var(--green)}
+.chatbody{flex:1;overflow-y:auto;padding:12px 14px;background:var(--surf2);display:flex;flex-direction:column;gap:6px}
+.b{max-width:78%;padding:8px 12px;border-radius:16px;background:var(--surf);align-self:flex-start;font-size:14.5px;overflow-wrap:anywhere}
+.b.me{align-self:flex-end;background:var(--blueSoft)}
+.b small{display:block;font-size:10.5px;color:var(--mute);text-align:end;margin-top:2px}
+.b .who{font-size:11.5px;font-weight:600;color:var(--blue)}
+.sys{align-self:center;font-size:12px;color:var(--mute);background:var(--surf);padding:3px 10px;border-radius:10px;text-align:center}
+.pay{width:220px;padding:0;overflow:hidden}
+.pay .ph{background:var(--sun);color:#1a1300;padding:12px 14px}
+.pay .ph b{font-size:22px;display:block;white-space:nowrap}
+.pay .pf{padding:8px 14px;font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.pay.req .ph{background:var(--blue);color:#fff}
+.pay button{margin:0 14px 12px;width:calc(100% - 28px)}
+.voice{display:flex;align-items:center;gap:8px;min-width:170px}
+.voice span{flex:1;height:18px;background:repeating-linear-gradient(90deg,var(--mute) 0 2px,transparent 2px 5px);mask:linear-gradient(90deg,#000 60%,#0004);opacity:.6}
+.comp{display:flex;gap:8px;padding:8px 10px 14px;border-top:1px solid var(--line);align-items:center;flex:none}
+.comp input{flex:1;border:0;background:var(--surf2);border-radius:20px;padding:10px 14px;font-size:16px}
+.dh{border:0;background:var(--sun);color:#1a1300;font-weight:700;border-radius:20px;height:40px;padding:0 12px;cursor:pointer;flex:none}
+.btn{border:0;background:var(--blue);color:#fff;font-weight:600;border-radius:14px;padding:12px 16px;cursor:pointer;width:100%;font-size:15px}
+.btn.ghost{background:var(--surf2);color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13px;width:auto;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.tile{border:0;background:var(--surf2);border-radius:18px;padding:14px 8px 12px;display:grid;justify-items:center;gap:8px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:center;position:relative}
+.tile svg{width:28px;height:28px;color:var(--blue)}
+.tile em{position:absolute;top:6px;inset-inline-end:6px;font-style:normal;font-size:9.5px;font-weight:700;background:var(--sun);color:#1a1300;border-radius:6px;padding:0 5px}
+.ring{display:block;margin:0 auto}
+.mem{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--green);font-weight:600;font-size:13px;white-space:nowrap}
+.wait{color:var(--mute);font-size:13px;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:#ffffff40;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:4px;transition:width .4s}
+.sheet{position:absolute;inset:0;background:#0007;display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:var(--surf);width:100%;border-radius:24px 24px 0 0;padding:18px 18px 24px;max-height:88%;overflow-y:auto}
+.sheet h3{margin:0 0 12px;font-size:19px}
+label.f{display:block;font-size:13px;color:var(--mute);margin-bottom:12px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--surf2);border-radius:12px;padding:11px 12px;font-size:16px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.chips button{border:1px solid var(--line);background:var(--surf);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px}
+.chips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin:0 0 8px}
+.okbig{display:grid;justify-items:center;gap:6px;text-align:center;padding:12px 0}
+.okbig svg{width:64px;height:64px;color:var(--green);stroke-width:2}
+.okbig b{font-size:26px}
+.toast{position:absolute;left:16px;right:16px;top:52px;background:var(--ink);color:var(--surf);padding:10px 14px;border-radius:14px;font-size:13.5px;z-index:9;box-shadow:0 8px 20px #0004}
+.merchant{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;background:var(--surf);width:100%;text-align:start}
+.vf{height:150px;border-radius:18px;background:#0b1130;margin-bottom:12px;display:grid;place-items:center;position:relative;overflow:hidden}
+.vf::after{content:"";position:absolute;left:20%;right:20%;height:2px;background:var(--sun);top:50%;animation:scan 1.8s ease-in-out infinite alternate}
+@keyframes scan{from{top:22%}to{top:78%}}
+.qr{background:#fff;border-radius:16px;padding:14px;width:180px;margin:6px auto 4px}
+.seg{display:flex;background:var(--surf2);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:8px 0;cursor:pointer;font-size:13.5px}
+.seg button.on{background:var(--surf);font-weight:600;box-shadow:0 1px 3px #0002}
+.note{font-size:12px;color:var(--mute);text-align:center;margin:14px 0 0}
+aside{max-width:360px;color:#fff}
+aside h1{font-size:44px;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+aside p{font-size:16px;margin:0 0 14px;opacity:.92}
+aside ul{padding-inline-start:18px;margin:0 0 16px;font-size:15px}
+aside li{margin-bottom:6px}
+aside .soon{font-size:13.5px;opacity:.8}
+@media(prefers-reduced-motion:reduce){.vf::after{animation:none}.bar i{transition:none}}
+@media(max-width:900px){aside{display:none}}
+@media(max-width:600px){body{display:block;padding:0;height:auto}.phone{width:100%;height:100svh;min-height:0;border:0;border-radius:0;box-shadow:none}.status{display:none}.top{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}}
+</style>
+
+<div class="phone" id="app"></div>
+<aside>
+  <h1>Sahbi</h1>
+  <p>A Moroccan wallet with chat built in. Pay friends, shops and bills, and run your daret, all in Darija, French or Arabic.</p>
+  <ul>
+    <li>Send money inside a chat</li>
+    <li>Pay a hanout or café by QR</li>
+    <li>Run a daret (savings circle) with automatic tracking</li>
+    <li>Recharge Inwi, Orange, Maroc Telecom; pay Lydec and ONEE bills</li>
+    <li>Hanout mode: a digital karn (credit notebook) for shop owners</li>
+  </ul>
+  <p class="soon">Working prototype with sample data. No real money moves. Try sending 50 DH to Salma, or paying your daret share.</p>
+</aside>
+
+<script>
+{
+const KEY = 'sahbi-proto-v1';
+const app = document.getElementById('app');
+
+const T = {
+  dr:{chats:'Chats',wallet:'Lflous',daret:'Daret',services:'Khadamat',me:'Ana',balance:'Rasid dyalek',send:'Sift',request:'Tleb',scan:'Scan',topup:'Chargi',recent:'Akhir l\'3amaliyat',search:'Qelleb 3la chi wahed...',type:'Kteb chi haja...',pay:'Khelles',payShare:'Khelles l\'part dyali',paid:'Khlless',waiting:'Mazal',remind:'Fekkerhom',release:'Sift l\'pot',bills:'Fatourat',recharge:'Recharge',hanout:'Mode Hanout',taxi:'Taxi',train:'ONCF',abroad:'Mn l\'kharij',soon:'Qrib',lang:'Lougha',reset:'3awed l\'demo',amount:'Montant',to:'Ila',noteL:'Note (ikhtiyari)',confirm:'Akked',done:'Safi!',sent:'Tsift',cancel:'Lghi',due:'Khassek tkhelles',month:'Had chhar ghadi l',round:'Dawra',of:'mn',karn:'Karn dyal l\'kridi',sales:'Bi3 dyal lyoum',myqr:'QR dyal l\'hanout',limits:'Limites',tier:'Niveau KYC',proto:'Prototype: data dyal tajriba, ma kayn hta flous 7aqiqiyin.',noMoney:'Ma 3ndekch rasid kafi',bad:'Dkhel montant s7i7',limit:'Fouqt l\'limite dyal niveau dyalek',reqd:'Tlebt'},
+  fr:{chats:'Chats',wallet:'Portefeuille',daret:'Daret',services:'Services',me:'Moi',balance:'Votre solde',send:'Envoyer',request:'Demander',scan:'Scanner',topup:'Recharger',recent:'Opérations récentes',search:'Rechercher...',type:'Écrire un message...',pay:'Payer',payShare:'Payer ma part',paid:'Payé',waiting:'En attente',remind:'Relancer',release:'Verser la cagnotte',bills:'Factures',recharge:'Recharge',hanout:'Mode Hanout',taxi:'Taxi',train:'ONCF',abroad:'Depuis l\'étranger',soon:'Bientôt',lang:'Langue',reset:'Réinitialiser la démo',amount:'Montant',to:'À',noteL:'Note (facultatif)',confirm:'Confirmer',done:'C\'est fait !',sent:'Envoyé',cancel:'Annuler',due:'À payer',month:'Ce mois, la cagnotte va à',round:'Tour',of:'sur',karn:'Carnet de crédit',sales:'Ventes du jour',myqr:'QR du magasin',limits:'Plafonds',tier:'Niveau KYC',proto:'Prototype : données fictives, aucun argent réel.',noMoney:'Solde insuffisant',bad:'Montant invalide',limit:'Au-delà du plafond de votre niveau',reqd:'Demandé'},
+  ar:{chats:'الدردشات',wallet:'المحفظة',daret:'دارت',services:'الخدمات',me:'حسابي',balance:'رصيدك',send:'إرسال',request:'طلب',scan:'مسح',topup:'تعبئة',recent:'آخر العمليات',search:'بحث...',type:'اكتب رسالة...',pay:'ادفع',payShare:'ادفع حصتي',paid:'مدفوع',waiting:'في الانتظار',remind:'تذكير',release:'تحويل المبلغ',bills:'الفواتير',recharge:'تعبئة الهاتف',hanout:'وضع الحانوت',taxi:'طاكسي',train:'القطار',abroad:'من الخارج',soon:'قريبا',lang:'اللغة',reset:'إعادة العرض',amount:'المبلغ',to:'إلى',noteL:'ملاحظة (اختياري)',confirm:'تأكيد',done:'تم!',sent:'أرسلت',cancel:'إلغاء',due:'المبلغ المستحق',month:'هذا الشهر يذهب المبلغ إلى',round:'الدورة',of:'من',karn:'كناش الكريدي',sales:'مبيعات اليوم',myqr:'رمز QR للحانوت',limits:'الحدود',tier:'مستوى التحقق',proto:'نموذج أولي: بيانات تجريبية، لا توجد أموال حقيقية.',noMoney:'الرصيد غير كاف',bad:'أدخل مبلغا صحيحا',limit:'يتجاوز حد مستواك',reqd:'طلبت'}
+};
+
+const now = Date.now(), M = 60000;
+const seed = () => ({
+  lang:'dr', tab:'chats', view:null, chat:null,
+  me:{name:'Yassine Alaoui', phone:'+212 6 12 34 56 78', tier:2},
+  tx:[
+    {amt:1500, label:'Chargi · Carte CIH Bank', ts:now-3*1440*M},
+    {amt:-45, label:'Café Hafa · QR', ts:now-2*1440*M},
+    {amt:200, label:'Salma B.', ts:now-1440*M-300*M},
+    {amt:-120, label:'Recharge Inwi', ts:now-1440*M},
+    {amt:-32.5, label:'Hanout Si Ahmed · QR', ts:now-180*M}
+  ],
+  contacts:[
+    {id:'salma', name:'Salma B.', hue:'#d0457a', unread:2, msgs:[
+      {me:false,k:'t',t:'Salam! Wach ghadi tji l\'ftour lyoum?',ts:now-50*M},
+      {me:true,k:'t',t:'Ah inchallah, ghadi njib l\'7lwa',ts:now-48*M},
+      {me:false,k:'v',d:'0:14',ts:now-20*M},
+      {me:false,k:'t',t:'3afak sift liya 50 dyal taxi, nrje3hom lik ghedda',ts:now-19*M}]},
+    {id:'daret', name:'Daret l\'khedma', hue:'#0a7a4a', group:true, sub:'6', unread:3, msgs:[
+      {k:'s',t:'Dawra 3 bdat. Had chhar l\'pot ghadi l Hajar.',ts:now-2*1440*M},
+      {me:false,who:'Hajar',k:'t',t:'Merci 3la kolchi, khelssou mli tqdrou',ts:now-2*1440*M+5*M},
+      {k:'s',t:'Omar khelless 500 DH',ts:now-1440*M},
+      {k:'s',t:'Karim khelless 500 DH',ts:now-600*M},
+      {me:false,who:'Nadia',k:'t',t:'Ana ghadi nkhelless lyoum f l\'3chiya',ts:now-90*M}]},
+    {id:'omar', name:'Omar El Idrissi', hue:'#e07a1f', unread:1, msgs:[
+      {me:false,k:'t',t:'L\'pizza dyal l\'bareh kant 120, nta 60',ts:now-240*M},
+      {me:false,k:'r',amt:60,note:'Pizza dyal l\'bareh',paid:false,ts:now-239*M}]},
+    {id:'hanout', name:'Hanout Si Ahmed', hue:'#7a4de0', merchant:true, msgs:[
+      {k:'s',t:'Khlesti 32,50 DH b QR',ts:now-180*M},
+      {me:false,k:'t',t:'Chokran! L\'lben wsel, ila bghiti nkhebbik wa7ed.',ts:now-120*M}]},
+    {id:'mama', name:'Mama', hue:'#2a8fbd', msgs:[
+      {me:false,k:'t',t:'Ma tnsach tchri l\'khobz',ts:now-1440*M},
+      {me:true,k:'t',t:'Wakha a mama',ts:now-1440*M+3*M}]}
+  ],
+  daret:{name:'Daret l\'khedma', amount:500, round:3, turn:2, members:[
+    {n:'Karim',p:true},{n:'Omar',p:true},{n:'Hajar',p:true},{n:'Yassine',me:true,p:false},{n:'Nadia',p:false},{n:'Soufiane',p:false}]},
+  karn:[{n:'Mme Fatima',o:86},{n:'Rachid (gardien)',o:142.5},{n:'Youssef',o:23}],
+  sales:1240
+});
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch(e) { S = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const t = k => (T[S.lang] || T.dr)[k] || T.dr[k];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/ /g,' ') + ' DH';
+const bal = () => Math.round(S.tx.reduce((a,x) => a + x.amt, 0) * 100) / 100;
+const hm = ts => { const d = new Date(ts); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+const when = ts => { const days = Math.floor((now - ts) / 864e5); return Date.now() - ts < 864e5 && new Date(ts).getDate() === new Date().getDate() ? hm(ts) : days <= 1 ? (S.lang==='fr'?'Hier':S.lang==='ar'?'أمس':'L\'bareh') : new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}); };
+const C = id => S.contacts.find(c => c.id === id);
+const ini = n => n.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+const LIM = {1:1000, 2:5000, 3:20000};
+
+const I = {
+  chats:'<path d="M4 5h16v11H9l-5 4z"/>',
+  wallet:'<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3z"/><path d="M3 7l12-3v3"/><circle cx="16.5" cy="13.5" r="1.2"/>',
+  daret:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="2" fill="currentColor"/><circle cx="5" cy="16" r="2" fill="currentColor"/><circle cx="19" cy="16" r="2" fill="currentColor"/>',
+  services:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  send:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  request:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
+  topup:'<path d="M12 5v14M5 12h14"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  sendBtn:'<path d="M4 12l16-8-6 16-3-7z"/>',
+  play:'<path d="M8 5l11 7-11 7z" fill="currentColor"/>',
+  bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  shop:'<path d="M4 9l2-5h12l2 5M4 9h16v11H4zM4 9c0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0 0 2 4 2 4 0M10 20v-5h4v5"/>',
+  taxi:'<path d="M5 16V12l2-5h10l2 5v4M5 16h14M5 16v2M19 16v2M10 4h4"/><circle cx="8" cy="13.5" r="1"/><circle cx="16" cy="13.5" r="1"/>',
+  train:'<rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l-2 2M15 20l2 2M9 16l-1 4M15 16l1 4"/>',
+  globe:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>'
+};
+const ic = (k, extra='') => `<svg viewBox="0 0 24 24" ${extra}>${I[k]}</svg>`;
+
+// zellige-like eight-point star pattern for cards
+const pattern = () => { let s=''; for (let y=0;y<6;y++) for (let x=0;x<9;x++) { const cx=x*44+(y%2?22:0), cy=y*40; s+=`<rect x="${cx-9}" y="${cy-9}" width="18" height="18"/><rect x="${cx-9}" y="${cy-9}" width="18" height="18" transform="rotate(45 ${cx} ${cy})"/>`; } return `<svg class="pat" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice">${s}</svg>`; };
+
+function preview(c) {
+  const m = c.msgs.at(-1); if (!m) return '';
+  const who = m.who ? m.who + ': ' : (m.me ? (S.lang==='fr'?'Vous: ':S.lang==='ar'?'أنت: ':'Nta: ') : '');
+  if (m.k === 'p') return who + fmt(m.amt);
+  if (m.k === 'r') return t('request') + ' · ' + fmt(m.amt);
+  if (m.k === 'v') return who + 'Voice ' + m.d;
+  return who + m.t;
+}
+
+function statusBar() { return `<div class="status"><span>${hm(Date.now())}</span><span>Inwi 4G &nbsp;<i></i></span></div>`; }
+
+function tabbar() {
+  const unread = S.contacts.reduce((a,c) => a + (c.unread||0), 0);
+  const unpaid = S.daret.members.find(m => m.me && !m.p) ? 1 : 0;
+  return `<nav class="tabs">${['chats','wallet','daret','services','me'].map(k => `<button data-act="tab" data-v="${k}" aria-current="${S.tab===k && !S.view}">${ic(k)}${t(k)}${k==='chats'&&unread?`<span class="dot">${unread}</span>`:''}${k==='daret'&&unpaid?`<span class="dot">1</span>`:''}</button>`).join('')}</nav>`;
+}
+
+function vChats() {
+  const list = [...S.contacts].sort((a,b) => (b.msgs.at(-1)?.ts||0) - (a.msgs.at(-1)?.ts||0));
+  return `<div class="top"><h1>${t('chats')}</h1><button class="ib" data-act="scan" aria-label="${t('scan')}">${ic('scan')}</button><button class="ib" data-act="send" aria-label="${t('send')}">${ic('plus')}</button></div>
+  <div class="body"><input class="search" id="q" placeholder="${t('search')}" aria-label="${t('search')}">
+  ${list.map(c => `<button class="row" data-act="open" data-v="${c.id}"><div class="av" style="background:${c.hue}">${ini(c.name)}</div><div class="grow"><div class="name"><span>${esc(c.name)}${c.group?`<span class="tag">${t('daret')}</span>`:''}${c.merchant?`<span class="tag">Hanout</span>`:''}</span><small>${when(c.msgs.at(-1).ts)}</small></div><div class="prev"><span style="overflow:hidden;text-overflow:ellipsis">${esc(preview(c))}</span>${c.unread?`<span class="badge">${c.unread}</span>`:''}</div></div></button>`).join('')}</div>`;
+}
+
+function bubble(m, i, c) {
+  if (m.k === 's') return `<div class="sys">${esc(m.t)}</div>`;
+  const who = c.group && !m.me && m.who ? `<div class="who">${esc(m.who)}</div>` : '';
+  if (m.k === 'p') return `<div class="b pay ${m.me?'me':''}"><div class="ph">${m.me?t('sent'):'+'}<b>${fmt(m.amt)}</b></div><div class="pf"><span>${esc(m.note||'Sahbi Pay')}</span><span>${hm(m.ts)}</span></div></div>`;
+  if (m.k === 'r') return `<div class="b pay req ${m.me?'me':''}"><div class="ph">${m.me?t('reqd'):t('request')}<b>${fmt(m.amt)}</b></div><div class="pf"><span>${esc(m.note||'')}</span><span>${hm(m.ts)}</span></div>${!m.me ? (m.paid?`<div class="pf ok">${ic('check','style="width:16px;height:16px"')} ${t('paid')}</div>`:`<button class="btn sm" data-act="payreq" data-v="${i}">${t('pay')} ${fmt(m.amt)}</button>`) : ''}</div>`;
+  if (m.k === 'v') return `<div class="b ${m.me?'me':''}">${who}<div class="voice">${ic('play','style="width:18px;height:18px;color:var(--blue)"')}<span></span>${m.d}</div><small>${hm(m.ts)}</small></div>`;
+  return `<div class="b ${m.me?'me':''}">${who}${esc(m.t)}<small>${hm(m.ts)}</small></div>`;
+}
+
+function vChat() {
+  const c = C(S.chat);
+  return `<div class="top"><button class="ib" data-act="back" aria-label="Back">${ic('back', S.lang==='ar'?'style="transform:scaleX(-1)"':'')}</button><div class="av s" style="background:${c.hue}">${ini(c.name)}</div><div class="grow"><div class="sm">${esc(c.name)}</div><div style="font-size:12px;color:var(--mute)">${c.group?S.daret.members.length+' members':c.merchant?'Hanout · Agdal, Rabat':'online'}</div></div>${c.group?`<button class="btn sm" data-act="tab" data-v="daret">${t('daret')}</button>`:''}</div>
+  <div class="chatbody" id="cb">${c.msgs.map((m,i) => bubble(m,i,c)).join('')}</div>
+  <form class="comp" data-form="msg"><input id="msg" autocomplete="off" placeholder="${t('type')}" aria-label="${t('type')}">${c.group?'':`<button type="button" class="dh" data-act="send" data-v="${c.id}">DH</button>`}<button class="ib" style="background:var(--blue);color:#fff" aria-label="Send">${ic('sendBtn')}</button></form>`;
+}
+
+function vWallet() {
+  const tier = S.me.tier;
+  return `<div class="top"><h1>${t('wallet')}</h1></div><div class="body">
+  <div class="card">${pattern()}<div class="lab">${t('balance')}</div><div class="big">${fmt(bal())}</div><div class="meta">${esc(S.me.phone)} · ${t('tier')} ${tier} · ${t('limits')} ${fmt(LIM[tier])}</div></div>
+  <div class="acts"><button data-act="send">${ic('send')}${t('send')}</button><button data-act="request">${ic('request')}${t('request')}</button><button data-act="scan">${ic('scan')}${t('scan')}</button><button data-act="topup">${ic('topup')}${t('topup')}</button></div>
+  <h2>${t('recent')}</h2>
+  ${[...S.tx].reverse().slice(0,14).map(x => `<div class="tx"><div class="av s" style="background:${x.amt>0?'var(--green)':'var(--blue)'}">${ic(x.amt>0?'request':'send','style="width:18px;height:18px"')}</div><div class="grow"><div>${esc(x.label)}</div><div style="font-size:12px;color:var(--mute)">${when(x.ts)}</div></div><div class="amt ${x.amt>0?'in':''}">${x.amt>0?'+':'−'}${fmt(Math.abs(x.amt))}</div></div>`).join('')}
+  </div>`;
+}
+
+function ringSvg(d) {
+  const n = d.members.length, R = 92, cx = 120, cy = 120;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" stroke="#ffffff55" stroke-width="2"/>`;
+  d.members.forEach((m,i) => {
+    const a = -Math.PI/2 + i * 2*Math.PI/n, x = cx + R*Math.cos(a), y = cy + R*Math.sin(a);
+    const recv = i === d.turn;
+    s += `<circle cx="${x}" cy="${y}" r="${recv?21:17}" fill="${m.p?'#ffffff':'#ffffff22'}" stroke="${recv?'#f4b400':'#ffffff'}" stroke-width="${recv?3:1.5}"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${m.p?'#2348d0':'#ffffff'}" stroke="none">${esc(m.n.slice(0,2))}</text>`;
+  });
+  const paid = d.members.filter(m => m.p).length;
+  s += `<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" stroke="none">${(paid*d.amount).toLocaleString('fr-FR').replace(/ /g,' ')}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="12" fill="#ffffffcc" stroke="none">/ ${(n*d.amount).toLocaleString('fr-FR').replace(/ /g,' ')} DH</text>`;
+  return `<svg class="ring" viewBox="0 0 240 240" width="220" height="220" role="img" aria-label="${paid} of ${n} paid">${s}</svg>`;
+}
+
+function vDaret() {
+  const d = S.daret, me = d.members.find(m => m.me), recv = d.members[d.turn], all = d.members.every(m => m.p);
+  return `<div class="top"><h1>${t('daret')}</h1><button class="ib" data-act="open" data-v="daret" aria-label="${t('chats')}">${ic('chats')}</button></div><div class="body">
+  <div class="card" style="text-align:center">${pattern()}<div class="lab">${esc(d.name)} · ${t('round')} ${d.round} ${t('of')} ${d.members.length} · ${d.amount} DH / mois</div>${ringSvg(d)}<div class="meta">${t('month')} <b>${esc(recv.n)}</b></div></div>
+  ${all ? `<button class="btn" data-act="release">${t('release')} → ${esc(recv.n)}</button>` : me.p ? `<button class="btn ghost" data-act="remind">${ic('bell','style="width:16px;height:16px;vertical-align:-3px"')} ${t('remind')}</button>` : `<button class="btn" data-act="payshare">${t('payShare')} · ${fmt(d.amount)}</button>`}
+  <h2 style="margin-top:18px">${t('round')} ${d.round}</h2>
+  ${d.members.map((m,i) => `<div class="mem"><div class="av s" style="background:${i===d.turn?'var(--sun)':'var(--blue)'};color:${i===d.turn?'#1a1300':'#fff'}">${i+1}</div><div class="grow">${esc(m.n)}${m.me?' (nta)':''}${i===d.turn?` <span class="tag">${S.lang==='fr'?'reçoit':S.lang==='ar'?'يستلم':'kayakhod'}</span>`:''}</div>${m.p?`<span class="ok">${t('paid')}</span>`:`<span class="wait">${t('waiting')}</span>`}</div>`).join('')}
+  <p class="note">Money is held by the partner bank until everyone pays, then released automatically.</p>
+  </div>`;
+}
+
+function vServices() {
+  const tiles = [['recharge','phone','recharge'],['bills','bolt','bills'],['scan','scan','scan'],['hanout','shop','hanout'],['taxi','taxi','soon'],['train','train','soon'],['abroad','globe','soon']];
+  return `<div class="top"><h1>${t('services')}</h1></div><div class="body">
+  <div class="tiles">${tiles.map(([k,icon,act]) => `<button class="tile" data-act="${act}" data-v="${k}">${ic(icon)}${t(k)}${act==='soon'?`<em>${t('soon')}</em>`:''}</button>`).join('')}</div>
+  <h2>${t('bills')}</h2>
+  ${bills().map(b => `<div class="tx"><div class="av s" style="background:${b.c}">${ic('bolt','style="width:18px;height:18px"')}</div><div class="grow"><div>${b.n}</div><div style="font-size:12px;color:var(--mute)">${b.ref}</div></div>${b.paid?`<span class="ok">${t('paid')}</span>`:`<button class="btn sm" data-act="paybill" data-v="${b.id}">${fmt(b.amt)}</button>`}</div>`).join('')}
+  </div>`;
+}
+function bills() {
+  S.bills = S.bills || [{id:'lydec',n:'Lydec · Eau & électricité',ref:'Contrat 0412 7781',amt:312.4,c:'#2a8fbd'},{id:'iam',n:'Maroc Telecom · Fibre',ref:'Ligne 05 37 77 12 40',amt:349,c:'#e07a1f'},{id:'onee',n:'ONEE · Électricité (dar l\'bled)',ref:'Contrat 88 1920',amt:96.8,c:'#0a7a4a'}];
+  return S.bills;
+}
+
+function vHanout() {
+  const owed = S.karn.reduce((a,k) => a + k.o, 0);
+  let s = 7, cells = '';
+  for (let y=0;y<21;y++) for (let x=0;x<21;x++) { s = s*16807 % 2147483647; const corner = (x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13); const on = corner ? ((x%14===0||x%14===6||y%14===0||y%14===6||(x%14>1&&x%14<5&&y%14>1&&y%14<5)) && !(x>6&&x<14) && !(y>6&&y<14)) : (s%3===0); if (on) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }
+  return `<div class="top"><button class="ib" data-act="back" aria-label="Back">${ic('back')}</button><h1 class="sm" style="font-size:20px">${t('hanout')} · Si Ahmed</h1></div><div class="body">
+  <div class="card">${pattern()}<div class="lab">${t('sales')}</div><div class="big">${fmt(S.sales)}</div><div class="meta">${S.lang==='fr'?'Frais':'Frais'} 0,8% · ${S.lang==='fr'?'versé chaque soir sur votre compte':'kaytsift kol lil l\'compte dyalek'}</div></div>
+  <h2>${t('myqr')}</h2><div class="qr"><svg viewBox="0 0 21 21" style="width:100%;fill:#0b1130;stroke:none;shape-rendering:crispEdges">${cells}</svg></div><p class="note" style="margin-top:0">Hanout Si Ahmed · Agdal, Rabat</p>
+  <h2 style="margin-top:16px">${t('karn')} · ${fmt(owed)}</h2>
+  ${S.karn.map((k,i) => `<div class="mem"><div class="av s" style="background:#7a4de0">${ini(k.n)}</div><div class="grow">${esc(k.n)}<div style="font-size:12.5px;color:var(--red)">${fmt(k.o)}</div></div>${k.o>0?`<button class="btn sm ghost" data-act="karnremind" data-v="${i}">${t('remind')}</button> <button class="btn sm" data-act="karnpaid" data-v="${i}">${t('paid')}</button>`:`<span class="ok">${t('paid')}</span>`}</div>`).join('')}
+  <button class="btn ghost" style="margin-top:12px" data-act="karnadd">+ ${S.lang==='fr'?'Ajouter un crédit':S.lang==='ar'?'إضافة كريدي':'Zid kridi'}</button>
+  </div>`;
+}
+
+function vMe() {
+  return `<div class="top"><h1>${t('me')}</h1></div><div class="body">
+  <div class="row" style="cursor:default"><div class="av" style="background:var(--blue)">${ini(S.me.name)}</div><div class="grow"><div class="name">${esc(S.me.name)}</div><div class="prev">${esc(S.me.phone)}</div></div></div>
+  <h2 style="margin-top:14px">${t('lang')}</h2>
+  <div class="seg">${[['dr','Darija'],['fr','Français'],['ar','العربية']].map(([k,l]) => `<button data-act="lang" data-v="${k}" class="${S.lang===k?'on':''}">${l}</button>`).join('')}</div>
+  <h2>${t('tier')}</h2>
+  ${[1,2,3].map(n => `<div class="mem"><div class="av s" style="background:${n<=S.me.tier?'var(--green)':'var(--line)'};color:${n<=S.me.tier?'#fff':'var(--mute)'}">${n}</div><div class="grow">${['Phone + OTP','CIN (carte nationale) + selfie','Agence / bank partner'][n-1]}<div style="font-size:12.5px;color:var(--mute)">${t('limits')}: ${fmt(LIM[n])} / ${S.lang==='fr'?'opération':'3amaliya'}</div></div>${n<=S.me.tier?ic('check','style="width:20px;height:20px;color:var(--green)"'):`<button class="btn sm" data-act="kyc">${S.lang==='fr'?'Passer':'Tla3'}</button>`}</div>`).join('')}
+  <button class="btn ghost" style="margin-top:18px" data-act="reset">${t('reset')}</button>
+  <p class="note">${t('proto')}</p>
+  </div>`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+  app.querySelector('.toast')?.remove(); app.appendChild(el);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 2600);
+}
+
+function render(keepScroll) {
+  const prev = app.querySelector('.body,.chatbody')?.scrollTop || 0;
+  app.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  app.lang = S.lang === 'ar' ? 'ar' : S.lang === 'fr' ? 'fr' : 'ary';
+  let v;
+  if (S.view === 'chat') v = vChat();
+  else if (S.view === 'hanout') v = vHanout();
+  else v = {chats:vChats, wallet:vWallet, daret:vDaret, services:vServices, me:vMe}[S.tab]();
+  app.innerHTML = statusBar() + v + (S.view === 'chat' ? '' : tabbar());
+  const cb = app.querySelector('#cb'); if (cb) cb.scrollTop = cb.scrollHeight;
+  else if (keepScroll) { const b = app.querySelector('.body'); if (b) b.scrollTop = prev; }
+  const q = app.querySelector('#q');
+  if (q) q.addEventListener('input', () => { const s = q.value.toLowerCase(); app.querySelectorAll('.row').forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(s); }); });
+  save();
+}
+
+function sheet(html) { closeSheet(); const el = document.createElement('div'); el.className = 'sheet'; el.innerHTML = `<div>${html}</div>`; el.addEventListener('click', e => { if (e.target === el) closeSheet(); }); app.appendChild(el); el.querySelector('input:not([type=hidden])')?.focus({preventScroll:true}); }
+function closeSheet() { app.querySelector('.sheet')?.remove(); }
+const chips = vals => `<div class="chips">${vals.map(v => `<button type="button" data-act="chip" data-v="${v}">${v} DH</button>`).join('')}</div>`;
+function success(amt, line) { sheet(`<div class="okbig">${ic('check')}<b>${fmt(amt)}</b><div>${esc(line)}</div><div style="font-size:13px;color:var(--mute)">${t('balance')}: ${fmt(bal())}</div></div><button class="btn" data-act="close">${t('done')}</button>`); }
+
+function check(amt) {
+  if (!(amt > 0) || amt > 100000) return t('bad');
+  if (amt > LIM[S.me.tier]) return t('limit') + ' (' + fmt(LIM[S.me.tier]) + ')';
+  if (amt > bal()) return t('noMoney');
+  return '';
+}
+const r2 = n => Math.round(n * 100) / 100;
+
+function sendSheet(to) {
+  const people = S.contacts.filter(c => !c.group);
+  sheet(`<form data-form="send"><h3>${t('send')}</h3>
+  <label class="f">${t('to')}<select id="f-to">${people.map(c => `<option value="${c.id}" ${c.id===to?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <label class="f">${t('amount')} (DH)<input id="f-amt" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0,00" ${to==='salma'?'value="50"':''}></label>${chips([20,50,100,200])}
+  <label class="f">${t('noteL')}<input id="f-note" maxlength="60" ${to==='salma'?'value="Taxi"':''}></label>
+  <p class="err" id="f-err"></p><button class="btn">${t('send')}</button></form>`);
+}
+function requestSheet() {
+  const people = S.contacts.filter(c => !c.group && !c.merchant);
+  sheet(`<form data-form="request"><h3>${t('request')}</h3>
+  <label class="f">${t('to')}<select id="f-to">${people.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+  <label class="f">${t('amount')} (DH)<input id="f-amt" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0,00"></label>${chips([30,60,100])}
+  <label class="f">${t('noteL')}<input id="f-note" maxlength="60"></label>
+  <p class="err" id="f-err"></p><button class="btn">${t('request')}</button></form>`);
+}
+const MERCH = [['Café Hafa','Tanger · Café','#b5651d'],['Hanout Si Ahmed','Agdal, Rabat · Hanout','#7a4de0'],['Pharmacie Agdal','Rabat · Pharmacie','#0a7a4a'],['Petit taxi 1287','Rabat · Taxi','#c8312b']];
+function scanSheet() {
+  sheet(`<h3>${t('scan')}</h3><div class="vf"><svg viewBox="0 0 24 24" style="width:70px;height:70px;color:#ffffff88">${I.scan}</svg></div>
+  <p style="font-size:13px;color:var(--mute);margin:0 0 8px">${S.lang==='fr'?'Commerçants détectés à proximité':'Hanouts qrib mnek'}</p>
+  ${MERCH.map((m,i) => `<button class="merchant" data-act="merchant" data-v="${i}"><div class="av s" style="background:${m[2]}">${ini(m[0])}</div><div class="grow"><b>${m[0]}</b><div style="font-size:12.5px;color:var(--mute)">${m[1]}</div></div>${ic('send','style="width:18px;height:18px;color:var(--blue)"')}</button>`).join('')}`);
+}
+function merchantSheet(i) {
+  const m = MERCH[i];
+  sheet(`<form data-form="merchant"><input type="hidden" id="f-m" value="${i}"><h3>${t('pay')} · ${m[0]}</h3>
+  <label class="f">${t('amount')} (DH)<input id="f-amt" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0,00"></label>${chips([10,15,25,40])}
+  <p style="font-size:12.5px;color:var(--mute);margin:-4px 0 8px">0 DH frais pour vous · le commerçant paie 0,8%</p>
+  <p class="err" id="f-err"></p><button class="btn">${t('pay')}</button></form>`);
+}
+function topupSheet() {
+  sheet(`<form data-form="topup"><h3>${t('topup')}</h3>
+  <label class="f">${S.lang==='fr'?'Source':'Mnin'}<select id="f-src"><option>Carte bancaire · CIH ****4021</option><option>Virement · Attijariwafa bank</option><option>Cash · agence Wafacash / Barid Cash</option></select></label>
+  <label class="f">${t('amount')} (DH)<input id="f-amt" type="number" inputmode="decimal" min="10" step="1" placeholder="0"></label>${chips([100,200,500,1000])}
+  <p class="err" id="f-err"></p><button class="btn">${t('topup')}</button></form>`);
+}
+function rechargeSheet() {
+  sheet(`<form data-form="recharge"><h3>${t('recharge')}</h3>
+  <div class="seg" id="op">${['Inwi','Orange','Maroc Telecom'].map((o,i) => `<button type="button" data-act="op" data-v="${o}" class="${i===0?'on':''}">${o}</button>`).join('')}</div>
+  <label class="f">${S.lang==='fr'?'Numéro':'Numero'}<input id="f-num" inputmode="tel" value="06 12 34 56 78"></label>
+  <label class="f">${t('amount')} (DH)<input id="f-amt" type="number" inputmode="decimal" min="5" step="1" value="20"></label>${chips([10,20,50,100])}
+  <p class="err" id="f-err"></p><button class="btn">${t('pay')}</button></form>`);
+}
+
+function addMsg(c, m) { m.ts = Date.now(); c.msgs.push(m); }
+const REPLIES = {salma:['Wslatni, chokran bezzaf!','Wakha, nchoufek f l\'ftour','Hhh safi'], omar:['Merci khoya','Wakha','Mzyan, nchoufek ghedda'], hanout:['Merhba bik dima','Wakha, l\'commande wajda'], mama:['Allah yrdi 3lik a wldi','Wakha']};
+function reply(id, paid) {
+  const c = C(id); if (!c || c.group) return;
+  const r = REPLIES[id] || ['Wakha'];
+  setTimeout(() => { addMsg(c, {me:false, k:'t', t: paid ? r[0] : r[1 + Math.floor(Math.random()*(r.length-1))] || r[0]}); if (S.view !== 'chat' || S.chat !== id) c.unread = (c.unread||0) + 1; render(true); }, 1300);
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'tab') { S.tab = v; S.view = null; render(); }
+  else if (a === 'open') { S.view = 'chat'; S.chat = v; C(v).unread = 0; render(); }
+  else if (a === 'back') { S.view = null; render(); }
+  else if (a === 'send') sendSheet(v || S.chat);
+  else if (a === 'request') requestSheet();
+  else if (a === 'scan') scanSheet();
+  else if (a === 'merchant') merchantSheet(+v);
+  else if (a === 'topup') topupSheet();
+  else if (a === 'recharge') rechargeSheet();
+  else if (a === 'bills') { S.tab = 'services'; render(); app.querySelector('h2')?.scrollIntoView({behavior:'smooth'}); }
+  else if (a === 'hanout') { S.view = 'hanout'; render(); }
+  else if (a === 'soon') toast(t('soon') + ': ' + t(v) + ' · Phase 2');
+  else if (a === 'close') closeSheet();
+  else if (a === 'chip') { const f = app.querySelector('#f-amt'); if (f) f.value = v; app.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (a === 'op') { app.querySelectorAll('#op button').forEach(x => x.classList.toggle('on', x === b)); }
+  else if (a === 'lang') { S.lang = v; render(); }
+  else if (a === 'reset') { S = seed(); render(); toast(t('reset')); }
+  else if (a === 'kyc') { S.me.tier = Math.min(3, S.me.tier + 1); render(true); toast(t('tier') + ' ' + S.me.tier + ' ✓'); }
+  else if (a === 'payreq') {
+    const c = C(S.chat), m = c.msgs[+v], err = check(m.amt);
+    if (err) return toast(err);
+    m.paid = true; S.tx.push({amt:-m.amt, label:c.name + ' · ' + (m.note||''), ts:Date.now()});
+    addMsg(c, {me:true, k:'p', amt:m.amt, note:m.note}); render(); reply(c.id, true);
+  }
+  else if (a === 'paybill') {
+    const bl = bills().find(x => x.id === v), err = check(bl.amt);
+    if (err) return toast(err);
+    bl.paid = true; S.tx.push({amt:-bl.amt, label:bl.n, ts:Date.now()}); render(true); success(bl.amt, bl.n);
+  }
+  else if (a === 'payshare') {
+    const d = S.daret, err = check(d.amount); if (err) return toast(err);
+    d.members.find(m => m.me).p = true;
+    S.tx.push({amt:-d.amount, label:d.name + ' · ' + t('round') + ' ' + d.round, ts:Date.now()});
+    addMsg(C('daret'), {k:'s', t:'Yassine khelless ' + d.amount + ' DH'});
+    render(true); toast(t('paid') + ' · ' + fmt(d.amount));
+    setTimeout(() => { const n = d.members.find(m => !m.p); if (n && n.n === 'Nadia') { n.p = true; addMsg(C('daret'), {k:'s', t:'Nadia khelless ' + d.amount + ' DH'}); render(true); toast('Nadia ' + t('paid').toLowerCase() + ' · ' + d.amount + ' DH'); } }, 2500);
+  }
+  else if (a === 'remind') {
+    const late = S.daret.members.filter(m => !m.p).map(m => m.n);
+    addMsg(C('daret'), {me:true, k:'t', t:'Salam ' + late.join(', ') + ', mat3tlouch 3la l\'part dyal had chhar 3afakom'});
+    render(true); toast(t('remind') + ': ' + late.join(', '));
+    setTimeout(() => { late.forEach(n => { const m = S.daret.members.find(x => x.n === n); m.p = true; addMsg(C('daret'), {k:'s', t:n + ' khelless ' + S.daret.amount + ' DH'}); }); render(true); }, 2200);
+  }
+  else if (a === 'release') {
+    const d = S.daret, r = d.members[d.turn], pot = d.amount * d.members.length;
+    addMsg(C('daret'), {k:'s', t:'L\'pot dyal ' + pot + ' DH tsift l ' + r.n + '. Dawra ' + (d.round + 1) + ' bdat.'});
+    if (r.me) S.tx.push({amt:pot, label:d.name + ' · pot', ts:Date.now()});
+    d.round = d.round % d.members.length + 1; d.turn = (d.turn + 1) % d.members.length;
+    d.members.forEach(m => m.p = false); render(); toast(fmt(pot) + ' → ' + r.n);
+  }
+  else if (a === 'karnpaid') { const k = S.karn[+v]; S.sales = r2(S.sales + k.o); toast(k.n + ' · ' + fmt(k.o)); k.o = 0; render(true); }
+  else if (a === 'karnremind') { toast(t('remind') + ' → ' + S.karn[+v].n + ' (SMS)'); }
+  else if (a === 'karnadd') { sheet(`<form data-form="karn"><h3>${S.lang==='fr'?'Nouveau crédit':'Kridi jdid'}</h3><label class="f">${S.lang==='fr'?'Client':'Client'}<input id="f-name" maxlength="30" required></label><label class="f">${t('amount')} (DH)<input id="f-amt" type="number" inputmode="decimal" min="1" step="0.01"></label><p class="err" id="f-err"></p><button class="btn">${t('confirm')}</button></form>`); }
+});
+
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, kind = f.dataset.form, val = id => (f.querySelector('#' + id)?.value || '').trim();
+  const amt = r2(parseFloat(val('f-amt').replace(',', '.')));
+  const fail = msg => { const el = f.querySelector('#f-err'); if (el) el.textContent = msg; };
+  if (kind === 'msg') {
+    const text = val('msg'); if (!text) return;
+    const c = C(S.chat); addMsg(c, {me:true, k:'t', t:text}); render(); reply(c.id, false);
+    app.querySelector('#msg')?.focus({preventScroll:true});
+  }
+  else if (kind === 'send') {
+    const err = check(amt); if (err) return fail(err);
+    const c = C(val('f-to')), note = val('f-note');
+    S.tx.push({amt:-amt, label:c.name + (note ? ' · ' + note : ''), ts:Date.now()});
+    addMsg(c, {me:true, k:'p', amt, note});
+    render(true); success(amt, t('sent') + ' → ' + c.name); reply(c.id, true);
+  }
+  else if (kind === 'request') {
+    if (!(amt > 0)) return fail(t('bad'));
+    const c = C(val('f-to')); addMsg(c, {me:true, k:'r', amt, note:val('f-note')});
+    closeSheet(); S.view = 'chat'; S.chat = c.id; render();
+    if (c.id === 'salma' || c.id === 'omar') setTimeout(() => { S.tx.push({amt, label:c.name + ' · ' + (val('f-note')||t('request')), ts:Date.now()}); addMsg(c, {me:false, k:'p', amt, note:'Sahbi Pay'}); render(); toast('+' + fmt(amt) + ' · ' + c.name); }, 2000);
+  }
+  else if (kind === 'merchant') {
+    const err = check(amt); if (err) return fail(err);
+    const m = MERCH[+val('f-m')];
+    S.tx.push({amt:-amt, label:m[0] + ' · QR', ts:Date.now()});
+    if (m[0] === 'Hanout Si Ahmed') { addMsg(C('hanout'), {k:'s', t:'Khlesti ' + fmt(amt) + ' b QR'}); S.sales = r2(S.sales + amt); }
+    render(true); success(amt, m[0]);
+  }
+  else if (kind === 'topup') {
+    if (!(amt >= 10) || amt > LIM[S.me.tier]) return fail(amt > LIM[S.me.tier] ? t('limit') : t('bad'));
+    S.tx.push({amt, label:t('topup') + ' · ' + val('f-src').split(' · ')[0], ts:Date.now()});
+    render(true); success(amt, val('f-src'));
+  }
+  else if (kind === 'recharge') {
+    const err = check(amt); if (err) return fail(err);
+    if (val('f-num').replace(/\D/g,'').length < 10) return fail(t('bad'));
+    const op = app.querySelector('#op .on')?.dataset.v || 'Inwi';
+    S.tx.push({amt:-amt, label:'Recharge ' + op + ' · ' + val('f-num'), ts:Date.now()});
+    render(true); success(amt, 'Recharge ' + op + ' · ' + val('f-num'));
+  }
+  else if (kind === 'karn') {
+    const n = val('f-name'); if (!n) return fail(t('bad')); if (!(amt > 0)) return fail(t('bad'));
+    S.karn.push({n, o:amt}); closeSheet(); render(true);
+  }
+});
+
+render();
+}
+</script>
