@@ -1,5 +1,20 @@
 # Sahbi design notes
 
+## v4: dark premium (current)
+
+Based on a reference the founder shared: pure black, a glossy graphite wallet card, a bento grid of rounded #1a1a1c tiles, grey secondary text, small bursts of colour.
+
+- **Tabs:** Home, Daret, Chats, More. The profile opens from the avatar, as in the reference.
+- **Home:** search bar, glossy wallet card, Spending tile with a colour bar by category, Daret tile with member dots, quick actions, a "start a daret" promo, recent activity.
+- **Brand mark:** a saffron 8-point star, used on the wallet card and on payment cards in chat.
+- **Type:** Outfit, with Noto Sans Arabic for Arabic.
+- **Contrast:** #9b9ba1 secondary text on #1a1a1c tiles is 6.3:1; tab labels #8a8a90 on black are 5.9:1.
+- v3 (Moroccan colours) is still in git history if we want to borrow from it.
+
+---
+
+## v3: Moroccan identity
+
 ## v3: Moroccan identity (current)
 
 v2 followed Apple's guidelines but looked like any iOS app. v3 keeps v2's accessibility fixes and adds a point of view taken from Morocco:
